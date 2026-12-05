@@ -777,13 +777,8 @@
     timer = setTimeout(function(){
       var body = document.body;
       var doc = document.documentElement;
-      var height = Math.max(
-        body ? body.scrollHeight : 0,
-        body ? body.offsetHeight : 0,
-        doc ? doc.scrollHeight : 0,
-        doc ? doc.offsetHeight : 0,
-        doc ? doc.clientHeight : 0
-      );
+      var cs = body ? getComputedStyle(body) : null;
+      var height = body ? Math.ceil(body.getBoundingClientRect().height + (parseFloat(cs.marginTop)||0) + (parseFloat(cs.marginBottom)||0)) : 0;  // icerik yuksekligi (iframe viewport'undan bagimsiz)
 
       if(!height || Math.abs(height - lastHeight) < 2) return;
       lastHeight = height;
