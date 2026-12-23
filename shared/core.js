@@ -3,6 +3,8 @@
 
   const VEHICLE_API='https://script.google.com/macros/s/AKfycbxNwL7NGF9eTBJApiu3PTIKHfPDt7wjmEg9rThG3fcVLdhkDaZWvmc2QDII4VcXONWAnQ/exec';
   const PRICE_API='https://script.google.com/macros/s/AKfycbwJ2dzHkJRgvW2d9D_inYkYVi9s0wnZlEysyomC9W5BZ7W63nhgkHpL22QoP5-A6tMoyA/exec';
+  /* PRICE_API_ENABLED=false: otomatik akaryakit/sarj fiyat sorgulari KAPALI (veri kullanim izni netlesene kadar). Yeniden acmak icin true yapin; kod korunmustur. Fiyat elle girilir. */
+  const PRICE_API_ENABLED=false;
   const CLIENT='nky-web-2026';
   const SITE='arabanekadaryakar.com';
   const CACHE_TTL=10*60*1000;
@@ -145,6 +147,7 @@
     return json;
   }
   async function loadFuelPrices(city,district='',force=false){
+    if(!PRICE_API_ENABLED)throw new Error('Otomatik fiyat sorgusu kapalı');
     const c=String(city||'Ankara').trim()||'Ankara';
     const d=String(district||'').trim();
     const key='nky_price_'+normalizeText(c)+'_'+normalizeText(d);
@@ -152,6 +155,7 @@
     return fetchJson(url,force?null:key,10*60*1000);
   }
   async function loadChargePrices(force=false){
+    if(!PRICE_API_ENABLED)throw new Error('Otomatik fiyat sorgusu kapalı');
     const url=PRICE_API+'?mode=charge'+(force?'&_='+Date.now():'');
     return fetchJson(url,force?null:'nky_charge_prices',30*60*1000);
   }
@@ -299,7 +303,7 @@
   global.addEventListener('resize',sendHeight);
 
   global.NKY={
-    $,VEHICLE_API,PRICE_API,normalizeText,normalizeFuelType,typeName,fmt,money,parseNumber,validPositive,escapeHtml,
+    $,VEHICLE_API,PRICE_API,PRICE_API_ENABLED,normalizeText,normalizeFuelType,typeName,fmt,money,parseNumber,validPositive,escapeHtml,
     showStatus,getStored,setStored,loadVehicles,loadFuelPrices,loadChargePrices,priceFromPayload,createVehicleAutocomplete,
     fillLocationSelects,calculateRoute,durationText,mapsUrl,shareText,openWhatsApp,sendHeight
   };
