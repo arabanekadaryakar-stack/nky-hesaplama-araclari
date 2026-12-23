@@ -268,6 +268,8 @@ window.NKY_LOCATIONS = {
 
   const VEHICLE_API='https://script.google.com/macros/s/AKfycbxNwL7NGF9eTBJApiu3PTIKHfPDt7wjmEg9rThG3fcVLdhkDaZWvmc2QDII4VcXONWAnQ/exec';
   const PRICE_API='https://script.google.com/macros/s/AKfycbwJ2dzHkJRgvW2d9D_inYkYVi9s0wnZlEysyomC9W5BZ7W63nhgkHpL22QoP5-A6tMoyA/exec';
+  /* PRICE_API_ENABLED=false: otomatik akaryakit/sarj fiyat sorgulari KAPALI (veri kullanim izni netlesene kadar). Yeniden acmak icin true yapin; kod korunmustur. Fiyat elle girilir. */
+  const PRICE_API_ENABLED=false;
   const CLIENT='nky-web-2026';
   const SITE='arabanekadaryakar.com';
   const CACHE_TTL=10*60*1000;
@@ -410,6 +412,7 @@ window.NKY_LOCATIONS = {
     return json;
   }
   async function loadFuelPrices(city,district='',force=false){
+    if(!PRICE_API_ENABLED)throw new Error('Otomatik fiyat sorgusu kapalı');
     const c=String(city||'Ankara').trim()||'Ankara';
     const d=String(district||'').trim();
     const key='nky_price_'+normalizeText(c)+'_'+normalizeText(d);
@@ -417,6 +420,7 @@ window.NKY_LOCATIONS = {
     return fetchJson(url,force?null:key,10*60*1000);
   }
   async function loadChargePrices(force=false){
+    if(!PRICE_API_ENABLED)throw new Error('Otomatik fiyat sorgusu kapalı');
     const url=PRICE_API+'?mode=charge'+(force?'&_='+Date.now():'');
     return fetchJson(url,force?null:'nky_charge_prices',30*60*1000);
   }
@@ -717,7 +721,7 @@ window.NKY_LOCATIONS = {
     if(global.parent!==global)global.parent.postMessage({type:'nky-iframe-height',height,path:location.pathname},'*');
   }
   global.NKY={
-    $,VEHICLE_API,PRICE_API,normalizeText,normalizeFuelType,typeName,fmt,money,parseNumber,validPositive,escapeHtml,
+    $,VEHICLE_API,PRICE_API,PRICE_API_ENABLED,normalizeText,normalizeFuelType,typeName,fmt,money,parseNumber,validPositive,escapeHtml,
     showStatus,getStored,setStored,loadVehicles,loadFuelPrices,loadChargePrices,priceFromPayload,createVehicleAutocomplete,
     fillLocationSelects,calculateRoute,durationText,mapsUrl,shareText,openWhatsApp,sendHeight
   };
@@ -738,6 +742,7 @@ window.NKY_LOCATIONS = {
 (function(){
   'use strict';
   const N=window.NKY;
+  if(!N.PRICE_API_ENABLED){const pb=N.$('priceButton');if(pb)pb.style.display='none';N.showStatus('priceStatus','Otomatik fiyat sorgusu şu an kapalı. Birim fiyatı (TL/L veya TL/kWh) elle girin.','warn');}
   let selectedVehicle=null;
   let lastResultText='';
   let lastRoute=null;
@@ -810,6 +815,7 @@ window.NKY_LOCATIONS = {
   N.$('priceButton').addEventListener('click',()=>loadPrice(true));
 
   async function loadPrice(force){
+    if(!N.PRICE_API_ENABLED){N.showStatus('priceStatus','Otomatik fiyat sorgusu şu an kapalı. Birim fiyatı (TL/L veya TL/kWh) elle girin.','warn');return;}
     const type=N.$('fuelType').value;
     const city=N.$('priceCity').value||N.$('fromCity').value||'Ankara';
     const district=city===N.$('fromCity').value?N.$('fromDistrict').value:'';
